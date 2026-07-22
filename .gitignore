@@ -10,3 +10,7 @@ npm-debug.log*
 coverage/
 .vite/
 *.tsbuildinfo
+.vercel
+.env*
+# …but the template belongs in the repo.
+!.env.example
