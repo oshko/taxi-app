@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { VERSION } from './version.js';
 
 import {
   FEE_CAP_BPS,
@@ -151,6 +156,24 @@ test('contact form rules match the handoff', () => {
     assert.equal(r.errors.name, 'Please enter your name.');
     assert.equal(r.errors.email, 'Enter a valid email address.');
     assert.equal(r.errors.message, 'Tell us a little more (10+ characters).');
+  }
+});
+
+test('VERSION matches every workspace manifest', () => {
+  // `npm run version:set` updates all of these together. If someone edits one
+  // by hand, this fails rather than letting /api/health report a stale build.
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+  const manifests = [
+    'package.json',
+    'packages/shared/package.json',
+    'packages/design-system/package.json',
+    'apps/api/package.json',
+    'apps/web/package.json',
+  ];
+
+  for (const rel of manifests) {
+    const pkg = JSON.parse(readFileSync(path.join(root, rel), 'utf8')) as { version: string };
+    assert.equal(pkg.version, VERSION, `${rel} is ${pkg.version} but VERSION is ${VERSION}`);
   }
 });
 

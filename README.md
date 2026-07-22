@@ -1,11 +1,17 @@
 # Relay
 
+**v0.1.0** · [Live](https://relay-orpin-nine.vercel.app) · [Changelog](CHANGELOG.md)
+
 The driver-owned ride network. Relay's fee is **capped at 10%**, so drivers keep up to 90% of every
 fare — paid instantly, and written to a public ledger that anyone can audit.
 
 This repository implements the Relay design handoff in `relay Design/`. Phase one is the **marketing
 website** (the `Book_A_Taxi` deliverable) on a **real Node + Express + Postgres backend**. The rider
 and driver apps come next and reuse the same design system and API.
+
+> **Deployment status.** The site is live on Vercel. The API needs a Postgres database attached
+> before `/api` responds — see [Deploying to Vercel](#deploying-to-vercel). Until then the marketing
+> pages render from their built-in fallbacks and the forms cannot submit.
 
 ---
 
@@ -171,9 +177,32 @@ Errors are uniform:
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:seed` | Load demo drivers, riders and 60 completed trips |
 | `npm run db:reset` | Drop and rebuild the schema (refuses in production) |
+| `npm run version:set <v>` | Bump every workspace and `VERSION` together |
 
 Migrations are plain numbered `.sql` files in `apps/api/migrations/`, applied in a transaction and
 recorded in `schema_migrations`. No ORM, no DSL — the schema is SQL anyone can review.
+
+## Versioning
+
+Every workspace shares one version number, and `packages/shared/src/version.ts` exports it as
+`VERSION`. `GET /api/health` reports it, so you can always tell which build is live:
+
+```bash
+curl -s https://relay-orpin-nine.vercel.app/api/health
+```
+
+Bump everything in one step, then tag:
+
+```bash
+npm run version:set 0.2.0
+```
+
+```bash
+git tag -a v0.2.0 -m "Relay v0.2.0" && git push origin v0.2.0
+```
+
+A test asserts the five manifests and `VERSION` agree, so a half-finished bump fails the build
+instead of shipping a build that misreports itself. Record what changed in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

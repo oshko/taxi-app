@@ -3,6 +3,8 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
+import { VERSION } from '@relay/shared';
+
 import { env, isTest } from './env.js';
 import { errorHandler, notFoundHandler } from './http/errors.js';
 import { rateLimit } from './http/rateLimit.js';
@@ -31,11 +33,17 @@ export function createApp(): Express {
   app.use(express.json({ limit: '64kb' }));
   if (!isTest) app.use(morgan('dev'));
 
+  // Reports which build is live and whether it can reach Postgres — the first
+  // thing to curl after a deploy.
   app.get('/api/health', (_req, res) => {
     pool
       .query('SELECT 1')
-      .then(() => res.json({ ok: true, service: 'relay-api', database: 'up' }))
-      .catch(() => res.status(503).json({ ok: false, service: 'relay-api', database: 'down' }));
+      .then(() => res.json({ ok: true, service: 'relay-api', version: VERSION, database: 'up' }))
+      .catch(() =>
+        res
+          .status(503)
+          .json({ ok: false, service: 'relay-api', version: VERSION, database: 'down' }),
+      );
   });
 
   app.use('/api/services', servicesRouter);
