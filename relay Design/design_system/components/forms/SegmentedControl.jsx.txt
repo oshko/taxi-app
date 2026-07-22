@@ -1,0 +1,45 @@
+import React from "react";
+
+/**
+ * Relay SegmentedControl — pill of 2–4 options with a sliding active indicator.
+ * Used for Rider/Driver mode, ride tiers, time filters.
+ */
+export function SegmentedControl({ options = [], value, onChange, size = "md", style }) {
+  const idx = Math.max(0, options.findIndex((o) => (o.value ?? o) === value));
+  const h = size === "sm" ? 36 : 44;
+  return (
+    <div style={{
+      position: "relative", display: "grid",
+      gridTemplateColumns: `repeat(${options.length}, 1fr)`,
+      padding: 4, height: h, background: "var(--surface-sunken)",
+      borderRadius: "var(--radius-pill)", fontFamily: "var(--font-sans)", ...style,
+    }}>
+      <span style={{
+        position: "absolute", top: 4, bottom: 4,
+        left: `calc(4px + ${idx} * ((100% - 8px) / ${options.length}))`,
+        width: `calc((100% - 8px) / ${options.length})`,
+        background: "var(--surface-card)", borderRadius: "var(--radius-pill)",
+        boxShadow: "var(--shadow-sm)",
+        transition: "left var(--dur-3) var(--ease-spring)",
+      }} />
+      {options.map((o) => {
+        const v = o.value ?? o;
+        const lbl = o.label ?? o;
+        const active = v === value;
+        return (
+          <button key={v} type="button" onClick={() => onChange && onChange(v)}
+            style={{
+              position: "relative", zIndex: 1, border: "none", background: "transparent",
+              cursor: "pointer", fontFamily: "var(--font-sans)",
+              fontSize: size === "sm" ? "var(--text-sm)" : "var(--text-md)",
+              fontWeight: "var(--weight-semibold)", letterSpacing: "var(--tracking-snug)",
+              color: active ? "var(--text-strong)" : "var(--text-muted)",
+              transition: "color var(--dur-2) var(--ease-out)",
+            }}>
+            {lbl}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

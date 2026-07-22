@@ -1,0 +1,100 @@
+/* Relay — Color system.
+   Cool electric-blue accent paired with gently warm neutrals (modern + warm).
+   Base ramps first, then semantic aliases. */
+:root {
+  /* Electric blue — primary brand */
+  --blue-50:  #EEF2FF;
+  --blue-100: #DDE4FF;
+  --blue-200: #BFCBFF;
+  --blue-300: #94A8FF;
+  --blue-400: #6480FF;
+  --blue-500: #2F55FF; /* primary */
+  --blue-600: #1B3EEB;
+  --blue-700: #162FBE;
+  --blue-800: #162A93;
+  --blue-900: #172873;
+
+  /* Cyan — quiet "verified / on-chain" cue. Use sparingly. */
+  --cyan-50:  #E7FBFF;
+  --cyan-100: #C4F4FE;
+  --cyan-300: #6FE2F5;
+  --cyan-500: #14C4E0;
+  --cyan-600: #0AA0BC;
+
+  /* Green — money, earnings, positive movement (driver side) */
+  --green-50:  #E7F8F0;
+  --green-100: #C6F0DD;
+  --green-300: #6FD9AC;
+  --green-500: #12B981;
+  --green-600: #0A9468;
+  --green-700: #0A7351;
+
+  /* Amber — pending / warning */
+  --amber-50:  #FEF5E7;
+  --amber-100: #FCE7C2;
+  --amber-500: #F59E0B;
+  --amber-600: #D07E06;
+
+  /* Red — danger / cancelled */
+  --red-50:  #FDECEC;
+  --red-100: #FAD4D4;
+  --red-500: #E5484D;
+  --red-600: #C6353A;
+
+  /* Warm neutrals (hue ~55, very low chroma) */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FAF9F6;
+  --neutral-100: #F3F1EC;
+  --neutral-200: #E7E4DD;
+  --neutral-300: #D6D2C8;
+  --neutral-400: #B2ADA1;
+  --neutral-500: #8A8578;
+  --neutral-600: #635F54;
+  --neutral-700: #45423A;
+  --neutral-800: #2B2925;
+  --neutral-900: #1B1A17;
+  --neutral-950: #111110;
+
+  /* ---- Semantic aliases ---- */
+  --bg-page:         var(--neutral-50);
+  --bg-inverse:      var(--neutral-950);
+  --surface-card:    var(--neutral-0);
+  --surface-sunken:  var(--neutral-100);
+  --surface-raised:  var(--neutral-0);
+  --surface-inverse: var(--neutral-950);
+  --surface-accent-soft: var(--blue-50);
+
+  --text-strong:  var(--neutral-950);
+  --text-body:    var(--neutral-800);
+  --text-muted:   var(--neutral-500);
+  --text-inverse: var(--neutral-0);
+  --text-accent:  var(--blue-600);
+  --text-on-accent: var(--neutral-0);
+
+  --border-subtle: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --border-accent: var(--blue-500);
+
+  --accent:        var(--blue-500);
+  --accent-hover:  var(--blue-600);
+  --accent-press:  var(--blue-700);
+  --accent-soft:   var(--blue-50);
+  --accent-ring:   color-mix(in srgb, var(--blue-500) 35%, transparent);
+
+  --verified: var(--cyan-500);
+  --money:    var(--green-600);
+  --money-bg: var(--green-50);
+
+  --success: var(--green-500);
+  --warning: var(--amber-500);
+  --danger:  var(--red-500);
+  --info:    var(--blue-500);
+
+  /* Map surface — muted warm-grey base for embedded maps */
+  --map-land:  #ECEAE3;
+  --map-road:  #FFFFFF;
+  --map-water: #D6E4F0;
+  --map-route: var(--blue-500);
+
+  color-scheme: light;
+}

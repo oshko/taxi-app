@@ -1,0 +1,19 @@
+import React from "react";
+
+export interface SegmentOption { label: string; value: string; }
+export interface SegmentedControlProps {
+  /** Options as {label,value} or plain strings. */
+  options: (SegmentOption | string)[];
+  value: string;
+  onChange?: (value: string) => void;
+  /** @default "md" */
+  size?: "sm" | "md";
+  style?: React.CSSProperties;
+}
+
+/**
+ * Pill switch of 2–4 exclusive options with a sliding indicator. Use for Rider/Driver
+ * mode, ride tiers, or Day/Week/Month filters.
+ * @startingPoint section="Forms" subtitle="Sliding segmented switch" viewport="700x120"
+ */
+export function SegmentedControl(props: SegmentedControlProps): JSX.Element;

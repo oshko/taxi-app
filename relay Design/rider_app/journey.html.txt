@@ -1,0 +1,57 @@
+<!-- @dsCard group="Rider App" viewport="1400x760" name="Rider journey — storyboard" subtitle="Book to finish, screen by screen" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Relay — Rider journey</title>
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  body{margin:0;background:var(--surface-sunken);font-family:var(--font-sans)}
+  .board{display:flex;gap:28px;padding:36px 40px;overflow-x:auto;align-items:flex-start}
+  .step{flex:0 0 auto;display:flex;flex-direction:column;gap:14px;width:300px}
+  .cap{display:flex;align-items:flex-start;gap:10px}
+  .num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--font-display);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .cap h3{margin:0;font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-0.01em;color:var(--text-strong)}
+  .cap p{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--text-muted)}
+  .frame{width:300px;height:620px;border-radius:40px;background:var(--neutral-950);padding:9px;box-shadow:var(--shadow-lg)}
+  .screen{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:var(--bg-page)}
+  .arrow{flex:0 0 auto;align-self:center;color:var(--border-strong);margin-top:280px}
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="MapCanvas.jsx"></script>
+<script type="text/babel" src="RiderScreens.jsx"></script>
+<script type="text/babel" src="RiderTripEnd.jsx"></script>
+<script type="text/babel">
+const noop = () => {};
+const steps = [
+  { n: 1, t: "Where to?", d: "Open the app on the map. Pick a saved place or search a destination.", el: <WhereToScreen onDestination={noop} /> },
+  { n: 2, t: "Confirm & see the split", d: "Choose a tier. The fare breaks down transparently: fare → 10% fee → driver keeps.", el: <ConfirmScreen onConfirm={noop} onBack={noop} /> },
+  { n: 3, t: "Matching", d: "Relay finds a nearby verified driver.", el: <MatchingScreen /> },
+  { n: 4, t: "Driver arriving", d: "Track the car live. See the driver's rating and how much of Relay they own.", el: <TrackingScreen progress={0.35} onDone={noop} onCancel={noop} /> },
+  { n: 5, t: "On the trip", d: "In transit to the destination. Trip is encrypted and recording to the ledger.", el: <InTripScreen progress={0.55} onArrive={noop} /> },
+  { n: 6, t: "Arrived — receipt & rate", d: "Verified receipt with the full split, tip the driver (they keep 100%), rate, and earn rider shares.", el: <TripCompleteScreen onDone={noop} /> },
+];
+function Board() {
+  React.useEffect(() => { if (window.lucide) window.lucide.createIcons(); });
+  return steps.map((s, i) => (
+    <React.Fragment key={s.n}>
+      <div className="step">
+        <div className="cap"><span className="num">{s.n}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></div>
+        <div className="frame"><div className="screen">{s.el}</div></div>
+      </div>
+      {i < steps.length - 1 && <i className="arrow" data-lucide="chevron-right" style={{ width: 28, height: 28 }}></i>}
+    </React.Fragment>
+  ));
+}
+ReactDOM.createRoot(document.getElementById("board")).render(<Board />);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+import React from "react";
+
+export interface StatTileProps {
+  label: string;
+  value: string | number;
+  unit?: string;
+  /** Delta line, e.g. "+12% vs last week". */
+  delta?: string;
+  /** @default "money" */
+  deltaTone?: "money" | "up" | "down" | "neutral";
+  icon?: React.ReactNode;
+  /** Dark inverse treatment for the hero stat. */
+  emphasis?: boolean;
+  style?: React.CSSProperties;
+}
+
+/**
+ * Headline metric tile for dashboards (driver earnings, trip counts, rating).
+ * `emphasis` gives the dark hero treatment for the primary number.
+ * @startingPoint section="Display" subtitle="Earnings / metric tiles" viewport="700x220"
+ */
+export function StatTile(props: StatTileProps): JSX.Element;

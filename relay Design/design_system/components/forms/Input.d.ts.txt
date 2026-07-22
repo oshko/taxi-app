@@ -1,0 +1,21 @@
+import React from "react";
+
+export interface InputProps {
+  label?: string;
+  value?: string;
+  placeholder?: string;
+  type?: string;
+  /** Leading adornment (icon). */
+  leading?: React.ReactNode;
+  /** Trailing adornment (icon / button). */
+  trailing?: React.ReactNode;
+  hint?: string;
+  /** Error message — turns the field red and shows below. */
+  error?: string;
+  disabled?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  style?: React.CSSProperties;
+}
+
+/** Single-line text field with label, adornments, hint/error. 52px tall, blue focus ring. */
+export function Input(props: InputProps): JSX.Element;

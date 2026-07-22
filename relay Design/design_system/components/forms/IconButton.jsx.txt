@@ -1,0 +1,53 @@
+import React from "react";
+
+/**
+ * Relay IconButton — square/circular control wrapping a single icon.
+ * Variants: solid | soft | ghost | inverse. Shapes: circle | rounded.
+ */
+export function IconButton({
+  children,
+  label,
+  variant = "soft",
+  size = "md",
+  shape = "circle",
+  disabled = false,
+  onClick,
+  style,
+  ...rest
+}) {
+  const sizes = { sm: 36, md: 44, lg: 52 };
+  const dim = sizes[size] || sizes.md;
+  const variants = {
+    solid: { background: "var(--accent)", color: "var(--text-on-accent)", boxShadow: "var(--shadow-accent)" },
+    soft: { background: "var(--surface-card)", color: "var(--text-strong)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-sm)" },
+    ghost: { background: "transparent", color: "var(--text-body)" },
+    inverse: { background: "var(--surface-inverse)", color: "var(--text-inverse)" },
+  };
+  const v = variants[variant] || variants.soft;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      style={{
+        display: "inline-flex", alignItems: "center", justifyContent: "center",
+        width: dim, height: dim,
+        borderRadius: shape === "circle" ? "var(--radius-pill)" : "var(--radius-md)",
+        border: "1px solid transparent",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+        transition: "transform var(--dur-1) var(--ease-out), filter var(--dur-2) var(--ease-out)",
+        WebkitTapHighlightColor: "transparent",
+        ...v, ...style,
+      }}
+      onMouseDown={(e) => { if (!disabled) e.currentTarget.style.transform = "scale(0.92)"; }}
+      onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}

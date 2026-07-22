@@ -1,0 +1,13 @@
+import React from "react";
+
+export interface TagProps {
+  children?: React.ReactNode;
+  icon?: React.ReactNode;
+  /** Selected chips invert to dark ink. */
+  selected?: boolean;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  style?: React.CSSProperties;
+}
+
+/** Selectable pill chip — ride tiers, filters, saved places. Selected state inverts to dark. */
+export function Tag(props: TagProps): JSX.Element;

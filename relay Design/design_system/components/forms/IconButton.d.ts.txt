@@ -1,0 +1,20 @@
+import React from "react";
+
+export interface IconButtonProps {
+  /** The icon element. */
+  children?: React.ReactNode;
+  /** Accessible label (required — icon-only control). */
+  label: string;
+  /** @default "soft" */
+  variant?: "solid" | "soft" | "ghost" | "inverse";
+  /** @default "md" */
+  size?: "sm" | "md" | "lg";
+  /** @default "circle" */
+  shape?: "circle" | "rounded";
+  disabled?: boolean;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  style?: React.CSSProperties;
+}
+
+/** Icon-only tappable control (map controls, headers, close buttons). Always pass `label`. */
+export function IconButton(props: IconButtonProps): JSX.Element;

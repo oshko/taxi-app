@@ -1,0 +1,15 @@
+import React from "react";
+
+export interface SwitchProps {
+  checked?: boolean;
+  onChange?: (next: boolean) => void;
+  disabled?: boolean;
+  /** @default "md" */
+  size?: "sm" | "md";
+  /** Optional trailing label. */
+  label?: string;
+  style?: React.CSSProperties;
+}
+
+/** On/off toggle. Track turns electric blue with glow when on; knob springs across. */
+export function Switch(props: SwitchProps): JSX.Element;

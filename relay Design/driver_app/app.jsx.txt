@@ -1,0 +1,73 @@
+/* Relay Driver — full app: tabbed shell (Drive / Earnings / Ownership / Account).
+   Drive tab holds the dispatch sub-flow: home → request → on-trip (pickup → dropoff) → complete. */
+function DriverApp() {
+  const [online, setOnline] = React.useState(false);
+  const [tab, setTab] = React.useState("home");
+  const [drive, setDrive] = React.useState("home"); // home|request|ontrip
+  const [phase, setPhase] = React.useState("pickup"); // pickup|dropoff
+  const [progress, setProgress] = React.useState(0);
+
+  React.useEffect(() => { if (window.lucide) window.lucide.createIcons(); });
+  React.useEffect(() => {
+    if (drive === "ontrip") {
+      const iv = setInterval(() => setProgress((p) => Math.min(1, p + 0.15)), 900);
+      return () => clearInterval(iv);
+    }
+  }, [drive, phase]);
+
+  const advance = () => {
+    if (phase === "pickup") { setPhase("dropoff"); setProgress(0); }
+    else { setDrive("home"); setPhase("pickup"); setProgress(0); setTab("earnings"); }
+  };
+
+  const overlay = tab === "home" && drive !== "home";
+
+  let content;
+  if (tab === "home") {
+    content = {
+      home: <DriverHome online={online} setOnline={setOnline} onSimulate={() => setDrive("request")} />,
+      request: <RideRequest onAccept={() => { setDrive("ontrip"); setPhase("pickup"); setProgress(0); }} onDecline={() => setDrive("home")} />,
+      ontrip: <DriverOnTrip progress={progress} phase={phase} onAdvance={advance} />,
+    }[drive];
+  } else if (tab === "earnings") content = <DriverEarnings />;
+  else if (tab === "ownership") content = <OwnershipScreen />;
+  else if (tab === "account") content = <DriverAccount />;
+
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-sunken)", padding: 24, gap: 40, flexWrap: "wrap" }}>
+      <DPhoneShell>
+        {content}
+        {!overlay && <DTabBar tab={tab} setTab={(t) => { setTab(t); setDrive("home"); }} />}
+      </DPhoneShell>
+      <div style={{ maxWidth: 300, fontFamily: "var(--font-sans)" }}>
+        <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 26, letterSpacing: "-0.03em", color: "var(--text-strong)" }}>Relay<span style={{ color: "var(--accent)" }}>.</span> Driver</div>
+        <p style={{ color: "var(--text-muted)", fontSize: 14, lineHeight: 1.6, marginTop: 10 }}>On <b style={{ color: "var(--text-strong)" }}>Drive</b>, go online and hit Simulate → accept the request → navigate pickup then dropoff → complete lands on <b style={{ color: "var(--text-strong)" }}>Earnings</b>. <b style={{ color: "var(--text-strong)" }}>Ownership</b> shows your stake, tier, and the transparent network split.</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+          {["home", "earnings", "ownership", "account"].map((s) => (
+            <button key={s} onClick={() => { setTab(s); setDrive("home"); }} style={dchip(tab === s)}>{s === "home" ? "drive" : s}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+function dchip(on) {
+  return { padding: "7px 13px", borderRadius: "var(--radius-pill)", cursor: "pointer", fontFamily: "var(--font-sans)", fontSize: 12, fontWeight: 600, textTransform: "capitalize", border: `1px solid ${on ? "transparent" : "var(--border-strong)"}`, background: on ? "var(--surface-inverse)" : "var(--surface-card)", color: on ? "var(--text-inverse)" : "var(--text-body)" };
+}
+
+function DPhoneShell({ children }) {
+  return (
+    <div style={{ width: 390, height: 800, borderRadius: 52, background: "var(--neutral-950)", padding: 12, boxShadow: "var(--shadow-lg)", flexShrink: 0 }}>
+      <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 42, overflow: "hidden", background: "var(--bg-page)" }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 48, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 26px", zIndex: 90, pointerEvents: "none", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: "var(--text-strong)", mixBlendMode: "difference", filter: "invert(1)" }}>
+          <span>9:41</span>
+          <span style={{ display: "flex", gap: 6, alignItems: "center" }}><i data-lucide="signal" style={{ width: 16, height: 16 }}></i><i data-lucide="wifi" style={{ width: 16, height: 16 }}></i><i data-lucide="battery-full" style={{ width: 20, height: 20 }}></i></span>
+        </div>
+        <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", width: 120, height: 30, background: "var(--neutral-950)", borderRadius: 20, zIndex: 95 }} />
+        {children}
+        <div style={{ position: "absolute", bottom: 8, left: "50%", transform: "translateX(-50%)", width: 130, height: 5, borderRadius: 3, background: "var(--neutral-950)", opacity: 0.25, zIndex: 100 }} />
+      </div>
+    </div>
+  );
+}
+window.DriverApp = DriverApp;

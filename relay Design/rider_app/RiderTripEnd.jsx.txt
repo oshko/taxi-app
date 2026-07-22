@@ -1,0 +1,109 @@
+/* Relay Rider — in-trip + trip-complete (receipt & rating). */
+const RDe = window.RelayDesignSystem_411177;
+const { Button: EBtn, Card: ECard, Badge: EBadge, Avatar: EAvatar } = RDe;
+const Eic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+/* ---- In transit ---- */
+function InTripScreen({ progress, onArrive }) {
+  return (
+    <>
+      <MapCanvas mode="tracking" carProgress={progress} />
+      <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", justifyContent: "center" }}>
+        <div style={{ background: "var(--surface-inverse)", color: "var(--text-inverse)", padding: "10px 18px", borderRadius: "var(--radius-pill)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 600, boxShadow: "var(--shadow-lg)", display: "flex", alignItems: "center", gap: 8 }}>
+          <Eic name="navigation" size={15} color="var(--blue-300)" /> {Math.max(1, Math.round((1 - progress) * 18))} min to SFO Airport
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <ECard elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <EAvatar name="Marcus Bell" verified size={50} />
+            <div style={{ flex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>On the way</span>
+                <EBadge tone="verified" size="sm" dot>Co-owner</EBadge>
+              </div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>Tesla Model 3 · Marcus Bell</div>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: "50%", background: "var(--surface-sunken)", color: "var(--text-strong)" }}><Eic name="shield" size={18} /></span>
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
+            <Eic name="lock" size={17} color="var(--verified)" />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-body)" }}>Trip encrypted & recording to the ledger</span>
+          </div>
+          <EBtn variant="primary" size="lg" fullWidth onClick={onArrive}>Simulate arrival</EBtn>
+        </ECard>
+      </div>
+    </>
+  );
+}
+
+/* ---- Trip complete: receipt + fare split + rating ---- */
+function TripCompleteScreen({ onDone }) {
+  const [rating, setRating] = React.useState(0);
+  const [tip, setTip] = React.useState(2);
+  const tips = [0, 2, 4, 6];
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--bg-page)", overflowY: "auto" }}>
+      <div style={{ padding: "64px 20px 24px", display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--money-bg)", color: "var(--money)", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}><Eic name="check" size={30} strokeWidth={2.6} /></div>
+          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-strong)" }}>You've arrived</h1>
+          <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--text-muted)" }}>SFO Airport, Terminal 2 · 18 min</p>
+        </div>
+
+        {/* Receipt with transparent split */}
+        <ECard elevation="flat" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 10, fontFamily: "var(--font-mono)" }}>
+          <Line k="Fare" v="$18.40" />
+          <Line k="Tip" v={`$${tip.toFixed(2)}`} />
+          <div style={{ height: 1, background: "var(--border-subtle)" }} />
+          <Line k="Relay fee (10%)" v="−$1.84" muted />
+          <Line k="Driver keeps" v={`$${(16.56 + tip).toFixed(2)}`} money />
+          <div style={{ height: 1, background: "var(--border-strong)" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 15, fontWeight: 700, color: "var(--text-strong)" }}>Total paid</span>
+            <span style={{ fontSize: 18, fontWeight: 700, color: "var(--text-strong)" }}>${(18.40 + tip).toFixed(2)}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 2 }}>
+            <Eic name="badge-check" size={14} color="var(--verified)" />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-muted)" }}>Receipt verified on ledger · +2 rider shares earned</span>
+          </div>
+        </ECard>
+
+        {/* Tip */}
+        <div>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: "var(--text-strong)", marginBottom: 8 }}>Add a tip — drivers keep 100%</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            {tips.map((t) => (
+              <button key={t} onClick={() => setTip(t)} style={{ flex: 1, height: 46, borderRadius: "var(--radius-md)", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, border: `1.5px solid ${tip === t ? "var(--accent)" : "var(--border-subtle)"}`, background: tip === t ? "var(--accent-soft)" : "var(--surface-card)", color: tip === t ? "var(--accent)" : "var(--text-body)" }}>{t === 0 ? "None" : `$${t}`}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* Rate */}
+        <div>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: "var(--text-strong)", marginBottom: 8 }}>Rate Marcus</div>
+          <div style={{ display: "flex", gap: 6, justifyContent: "center", background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-lg)", padding: "16px 0" }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} onClick={() => setRating(n)} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 2, color: n <= rating ? "var(--amber-500)" : "var(--neutral-300)" }}>
+                <Eic name="star" size={34} strokeWidth={1.5} color={n <= rating ? "var(--amber-500)" : "var(--neutral-300)"} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <EBtn variant="primary" size="lg" fullWidth onClick={onDone}>Done</EBtn>
+      </div>
+    </div>
+  );
+}
+function Line({ k, v, muted, money }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: money ? "var(--money)" : muted ? "var(--text-muted)" : "var(--text-body)", fontWeight: money ? 700 : 400 }}>
+      <span>{k}</span><span>{v}</span>
+    </div>
+  );
+}
+
+Object.assign(window, { InTripScreen, TripCompleteScreen });

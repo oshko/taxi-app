@@ -1,0 +1,21 @@
+import React from "react";
+
+export interface ListRowProps {
+  /** Leading media — icon chip, avatar, map thumbnail. */
+  leading?: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  /** Right-aligned primary value (fare, amount). */
+  value?: string;
+  /** Small text under the value. */
+  valueSub?: string;
+  /** Trailing element (chevron, switch). */
+  trailing?: React.ReactNode;
+  onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  /** Hairline divider below. @default true */
+  divider?: boolean;
+  style?: React.CSSProperties;
+}
+
+/** Workhorse list row: leading media + title/subtitle + trailing value. Trip history, ledger, settings, saved places. */
+export function ListRow(props: ListRowProps): JSX.Element;

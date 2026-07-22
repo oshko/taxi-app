@@ -1,0 +1,24 @@
+/* Relay / Book_A_Taxi — marketing site shell + client-side page routing. */
+function WebsiteApp() {
+  const [page, setPage] = React.useState("home");
+  const go = (p) => { setPage(p); window.scrollTo({ top: 0, behavior: "auto" }); };
+  React.useEffect(() => { if (window.lucide) window.lucide.createIcons(); });
+  React.useEffect(() => { if (window.lucide) window.lucide.createIcons(); }, [page]);
+
+  const body = {
+    home: <HomePage go={go} />,
+    services: <ServicesPage go={go} />,
+    about: <AboutPage go={go} />,
+    contact: <ContactPage go={go} />,
+    book: <BookingPage go={go} />,
+  }[page];
+
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--bg-page)", display: "flex", flexDirection: "column" }}>
+      <Nav page={page} go={go} />
+      <main style={{ flex: 1 }}>{body}</main>
+      <Footer go={go} />
+    </div>
+  );
+}
+window.WebsiteApp = WebsiteApp;

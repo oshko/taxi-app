@@ -1,0 +1,20 @@
+import React from "react";
+
+export interface BadgeProps {
+  children?: React.ReactNode;
+  /** @default "neutral" */
+  tone?: "neutral" | "accent" | "success" | "money" | "warning" | "danger" | "verified";
+  /** Show a leading status dot. */
+  dot?: boolean;
+  /** Leading icon element. */
+  icon?: React.ReactNode;
+  /** @default "md" */
+  size?: "sm" | "md";
+  style?: React.CSSProperties;
+}
+
+/**
+ * Compact status pill. `verified` (cyan) is the quiet on-chain trust cue; `money` (green)
+ * for earnings deltas; `success`/`warning`/`danger` for trip state.
+ */
+export function Badge(props: BadgeProps): JSX.Element;

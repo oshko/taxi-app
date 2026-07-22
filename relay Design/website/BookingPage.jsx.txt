@@ -1,0 +1,134 @@
+/* Relay / Book_A_Taxi — Booking page with form validation (rubric core). */
+const RDb = window.RelayDesignSystem_411177;
+const { Button: BBtn, Card: BCard, Badge: BBadge, Input: BInput, SegmentedControl: BSeg, Tag: BTag } = RDb;
+const Bic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+const SERVICES = [
+  { id: "relayx", name: "Relay X", base: 18.40 },
+  { id: "comfort", name: "Comfort", base: 24.10 },
+  { id: "green", name: "Green", base: 19.80 },
+  { id: "xl", name: "XL", base: 28.00 },
+];
+
+function BookingPage({ go }) {
+  const [f, setF] = React.useState({ name: "", phone: "", pickup: "", dropoff: "", date: "", time: "", passengers: "1" });
+  const [service, setService] = React.useState("relayx");
+  const [err, setErr] = React.useState({});
+  const [touched, setTouched] = React.useState({});
+  const [done, setDone] = React.useState(false);
+
+  const validate = (state) => {
+    const e = {};
+    if (!state.name.trim()) e.name = "Please enter your full name.";
+    else if (state.name.trim().length < 2) e.name = "Name looks too short.";
+    if (!state.phone.trim()) e.phone = "A phone number is required.";
+    else if (!/^[+]?[\d\s()-]{7,}$/.test(state.phone.trim())) e.phone = "Enter a valid phone number.";
+    if (!state.pickup.trim()) e.pickup = "Where should we pick you up?";
+    if (!state.dropoff.trim()) e.dropoff = "Where are you going?";
+    else if (state.dropoff.trim().toLowerCase() === state.pickup.trim().toLowerCase()) e.dropoff = "Destination must differ from pickup.";
+    if (!state.date) e.date = "Pick a date.";
+    if (!state.time) e.time = "Pick a time.";
+    return e;
+  };
+
+  const set = (k, v) => {
+    const next = { ...f, [k]: v };
+    setF(next);
+    if (touched[k] || Object.keys(err).length) setErr(validate(next));
+  };
+  const blur = (k) => { setTouched({ ...touched, [k]: true }); setErr(validate(f)); };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const errs = validate(f);
+    setErr(errs);
+    setTouched({ name: 1, phone: 1, pickup: 1, dropoff: 1, date: 1, time: 1 });
+    if (Object.keys(errs).length === 0) setDone(true);
+  };
+
+  const svc = SERVICES.find((s) => s.id === service);
+  const fee = +(svc.base * 0.1).toFixed(2);
+  const keeps = +(svc.base - fee).toFixed(2);
+
+  if (done) {
+    return (
+      <Section>
+        <BCard elevation="raised" padding="lg" style={{ maxWidth: 560, margin: "0 auto", textAlign: "center", padding: 48 }}>
+          <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--money-bg)", color: "var(--money)", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}><Bic name="check" size={34} strokeWidth={2.6} /></div>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em", margin: 0, color: "var(--text-strong)" }}>Ride booked!</h2>
+          <p style={{ fontSize: 16, color: "var(--text-muted)", marginTop: 10 }}>Thanks, {f.name.split(" ")[0]}. Your {svc.name} is scheduled for {f.date} at {f.time}. We've texted a confirmation to {f.phone}.</p>
+          <div style={{ background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "16px 20px", margin: "24px 0", textAlign: "left", fontFamily: "var(--font-mono)", fontSize: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-body)" }}><span>{f.pickup}</span><Bic name="arrow-right" size={15} color="var(--text-muted)" /><span>{f.dropoff}</span></div>
+            <div style={{ height: 1, background: "var(--border-strong)" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-body)" }}><span>Est. fare</span><span>${svc.base.toFixed(2)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)" }}><span>Relay fee (10%)</span><span>−${fee.toFixed(2)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: "var(--money)" }}><span>Driver keeps</span><span>${keeps.toFixed(2)}</span></div>
+          </div>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
+            <BBtn variant="primary" size="lg" onClick={() => { setDone(false); setF({ name: "", phone: "", pickup: "", dropoff: "", date: "", time: "", passengers: "1" }); setErr({}); setTouched({}); }}>Book another</BBtn>
+            <BBtn variant="secondary" size="lg" onClick={() => go("home")}>Back home</BBtn>
+          </div>
+        </BCard>
+      </Section>
+    );
+  }
+
+  return (
+    <>
+      <PageHead eyebrow="Book a ride" title="Where can we take you?" sub="Fill in your trip and see the fair-fare split before you confirm. Fields marked with an error need a quick fix." />
+      <Section style={{ paddingTop: 24, display: "grid", gridTemplateColumns: "1.4fr 0.9fr", gap: 40, alignItems: "start" }}>
+        {/* Form */}
+        <BCard elevation="raised" padding="lg">
+          <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div>
+              <FieldLabel>Service</FieldLabel>
+              <BSeg options={SERVICES.map((s) => ({ label: s.name, value: s.id }))} value={service} onChange={setService} />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <BInput label="Full name" placeholder="Jordan Lee" value={f.name} error={touched.name && err.name} leading={<Bic name="user" size={16} />} onChange={(e) => set("name", e.target.value)} onBlur={() => blur("name")} />
+              <BInput label="Phone number" type="tel" placeholder="(555) 012-3456" value={f.phone} error={touched.phone && err.phone} leading={<Bic name="phone" size={16} />} onChange={(e) => set("phone", e.target.value)} onBlur={() => blur("phone")} />
+            </div>
+            <BInput label="Pickup location" placeholder="123 Main St" value={f.pickup} error={touched.pickup && err.pickup} leading={<Bic name="circle-dot" size={16} />} onChange={(e) => set("pickup", e.target.value)} onBlur={() => blur("pickup")} />
+            <BInput label="Destination" placeholder="SFO Airport, Terminal 2" value={f.dropoff} error={touched.dropoff && err.dropoff} leading={<Bic name="map-pin" size={16} color="var(--accent)" />} onChange={(e) => set("dropoff", e.target.value)} onBlur={() => blur("dropoff")} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <BInput label="Date" type="date" value={f.date} error={touched.date && err.date} onChange={(e) => set("date", e.target.value)} onBlur={() => blur("date")} />
+              <BInput label="Time" type="time" value={f.time} error={touched.time && err.time} onChange={(e) => set("time", e.target.value)} onBlur={() => blur("time")} />
+            </div>
+            <div>
+              <FieldLabel>Passengers</FieldLabel>
+              <div style={{ display: "flex", gap: 8 }}>
+                {["1", "2", "3", "4+"].map((p) => <BTag key={p} selected={f.passengers === p} onClick={() => set("passengers", p)}>{p}</BTag>)}
+              </div>
+            </div>
+            <BBtn variant="primary" size="lg" type="submit" fullWidth trailingIcon={<Bic name="arrow-right" size={18} />}>Confirm booking</BBtn>
+          </form>
+        </BCard>
+
+        {/* Live fare summary */}
+        <div style={{ position: "sticky", top: 96, display: "flex", flexDirection: "column", gap: 16 }}>
+          <BCard elevation="raised" padding="lg">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, color: "var(--text-strong)" }}>Fare summary</span>
+              <BBadge tone="verified" dot>Ledger</BBadge>
+            </div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+              <Row k={`${svc.name} fare`} v={`$${svc.base.toFixed(2)}`} />
+              <Row k="Relay fee (10%)" v={`−$${fee.toFixed(2)}`} muted />
+              <div style={{ height: 1, background: "var(--border-strong)" }} />
+              <Row k="Driver keeps" v={`$${keeps.toFixed(2)}`} money />
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 16, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
+              <Bic name="badge-check" size={16} color="var(--verified)" />
+              <span style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, lineHeight: 1.5, color: "var(--text-body)" }}>On big apps a driver would keep about ${(svc.base * 0.52).toFixed(2)}. On Relay they keep ${keeps.toFixed(2)}.</span>
+            </div>
+          </BCard>
+        </div>
+      </Section>
+    </>
+  );
+}
+function FieldLabel({ children }) { return <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 600, color: "var(--text-body)", marginBottom: 8 }}>{children}</div>; }
+function Row({ k, v, muted, money }) {
+  return <div style={{ display: "flex", justifyContent: "space-between", color: money ? "var(--money)" : muted ? "var(--text-muted)" : "var(--text-body)", fontWeight: money ? 700 : 400 }}><span>{k}</span><span>{v}</span></div>;
+}
+window.BookingPage = BookingPage;

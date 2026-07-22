@@ -1,0 +1,12 @@
+# The design handoff is reference material — nothing imports from it, so it does
+# not need to be uploaded on every deploy.
+relay Design/
+
+# Build artefacts are produced by the build command on Vercel.
+dist/
+**/dist/
+*.tsbuildinfo
+
+.env
+.env.local
+node_modules

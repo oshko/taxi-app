@@ -1,0 +1,43 @@
+import React from "react";
+
+/**
+ * Relay StatTile — a headline metric with label and optional delta.
+ * Used heavily on the driver earnings dashboard.
+ */
+export function StatTile({ label, value, unit, delta, deltaTone = "money", icon = null, emphasis = false, style }) {
+  const deltaColors = {
+    money: "var(--money)", up: "var(--green-600)", down: "var(--danger)", neutral: "var(--text-muted)",
+  };
+  return (
+    <div style={{
+      display: "flex", flexDirection: "column", gap: 8,
+      padding: "var(--space-5)",
+      background: emphasis ? "var(--surface-inverse)" : "var(--surface-card)",
+      color: emphasis ? "var(--text-inverse)" : "var(--text-strong)",
+      border: emphasis ? "none" : "1px solid var(--border-subtle)",
+      borderRadius: "var(--radius-lg)",
+      boxShadow: emphasis ? "var(--shadow-md)" : "none",
+      fontFamily: "var(--font-sans)", ...style,
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+        {icon && <span style={{ display: "flex", color: emphasis ? "var(--blue-300)" : "var(--text-muted)" }}>{icon}</span>}
+        <span style={{
+          fontSize: "var(--text-xs)", fontWeight: "var(--weight-semibold)",
+          letterSpacing: "var(--tracking-caps)", textTransform: "uppercase",
+          color: emphasis ? "var(--neutral-400)" : "var(--text-muted)",
+        }}>{label}</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
+        <span style={{
+          fontFamily: "var(--font-display)", fontSize: "var(--text-4xl)",
+          fontWeight: "var(--weight-bold)", letterSpacing: "var(--tracking-tight)",
+          lineHeight: 1, fontVariantNumeric: "tabular-nums",
+        }}>{value}</span>
+        {unit && <span style={{ fontSize: "var(--text-md)", fontWeight: "var(--weight-semibold)", color: emphasis ? "var(--neutral-400)" : "var(--text-muted)" }}>{unit}</span>}
+      </div>
+      {delta && (
+        <span style={{ fontSize: "var(--text-sm)", fontWeight: "var(--weight-semibold)", color: deltaColors[deltaTone] || deltaColors.money, fontVariantNumeric: "tabular-nums" }}>{delta}</span>
+      )}
+    </div>
+  );
+}

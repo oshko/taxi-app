@@ -1,0 +1,59 @@
+/* Relay — Spacing, radii, shadows, borders, motion, z. */
+:root {
+  /* Spacing — 4px base */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+
+  /* Radii — generous, premium, but not everything a pill */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-pill: 999px;
+  --radius-card: var(--radius-lg);
+
+  /* Borders */
+  --border-hairline: 1px;
+  --border-thick: 1.5px;
+
+  /* Shadows — soft, layered, cool-tinted. Restrained. */
+  --shadow-xs: 0 1px 2px rgba(17,17,16,0.05);
+  --shadow-sm: 0 1px 2px rgba(17,17,16,0.06), 0 2px 6px rgba(17,17,16,0.05);
+  --shadow-md: 0 2px 4px rgba(17,17,16,0.05), 0 8px 20px rgba(17,17,16,0.08);
+  --shadow-lg: 0 8px 24px rgba(17,17,16,0.10), 0 24px 48px rgba(17,17,16,0.10);
+  --shadow-accent: 0 6px 20px color-mix(in srgb, var(--blue-500) 32%, transparent);
+  --shadow-focus: 0 0 0 3px var(--accent-ring);
+
+  /* Motion — smooth, futuristic-but-calm */
+  --dur-1: 120ms; /* @kind other */
+  --dur-2: 200ms; /* @kind other */
+  --dur-3: 320ms; /* @kind other */
+  --dur-4: 500ms; /* @kind other */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* @kind other */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* @kind other */
+
+  /* Z layers */
+  --z-base: 0; /* @kind other */
+  --z-sticky: 100; /* @kind other */
+  --z-overlay: 200; /* @kind other */
+  --z-modal: 300; /* @kind other */
+  --z-toast: 400; /* @kind other */
+
+  /* Layout */
+  --app-max: 420px;   /* @kind other */
+  --tap-min: 44px;    /* @kind other */
+}

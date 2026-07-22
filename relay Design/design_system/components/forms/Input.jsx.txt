@@ -1,0 +1,59 @@
+import React from "react";
+
+/**
+ * Relay Input — text field with optional label, leading/trailing adornments, and states.
+ */
+export function Input({
+  label,
+  value,
+  placeholder,
+  type = "text",
+  leading = null,
+  trailing = null,
+  hint,
+  error,
+  disabled = false,
+  onChange,
+  style,
+  ...rest
+}) {
+  const borderColor = error ? "var(--danger)" : "var(--border-strong)";
+  return (
+    <label style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: "var(--font-sans)", ...style }}>
+      {label && (
+        <span style={{ fontSize: "var(--text-sm)", fontWeight: "var(--weight-semibold)", color: "var(--text-body)", letterSpacing: "var(--tracking-snug)" }}>{label}</span>
+      )}
+      <span
+        style={{
+          display: "flex", alignItems: "center", gap: 10,
+          height: 52, padding: "0 16px",
+          background: disabled ? "var(--surface-sunken)" : "var(--surface-card)",
+          border: `1.5px solid ${borderColor}`,
+          borderRadius: "var(--radius-md)",
+          transition: "border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out)",
+        }}
+        onFocusCapture={(e) => { if (!error) { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.boxShadow = "var(--shadow-focus)"; } }}
+        onBlurCapture={(e) => { e.currentTarget.style.borderColor = borderColor; e.currentTarget.style.boxShadow = "none"; }}
+      >
+        {leading && <span style={{ display: "flex", color: "var(--text-muted)" }}>{leading}</span>}
+        <input
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          disabled={disabled}
+          onChange={onChange}
+          style={{
+            flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent",
+            fontFamily: "var(--font-sans)", fontSize: "var(--text-md)", fontWeight: "var(--weight-medium)",
+            color: "var(--text-strong)",
+          }}
+          {...rest}
+        />
+        {trailing && <span style={{ display: "flex", color: "var(--text-muted)" }}>{trailing}</span>}
+      </span>
+      {(hint || error) && (
+        <span style={{ fontSize: "var(--text-xs)", color: error ? "var(--danger)" : "var(--text-muted)" }}>{error || hint}</span>
+      )}
+    </label>
+  );
+}

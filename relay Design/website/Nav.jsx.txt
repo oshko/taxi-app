@@ -1,0 +1,76 @@
+/* Relay / Book_A_Taxi — marketing site: top navigation + footer. */
+const RDw = window.RelayDesignSystem_411177;
+const { Button: WBtn } = RDw;
+const Wic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+const NAV = [
+  { id: "home", label: "Home" },
+  { id: "services", label: "Services" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
+
+function Nav({ page, go }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <header style={{ position: "sticky", top: 0, zIndex: 100, background: "color-mix(in srgb, var(--surface-card) 88%, transparent)", backdropFilter: "blur(12px)", borderBottom: "1px solid var(--border-subtle)" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 32px", height: 72, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <button onClick={() => go("home")} style={{ border: "none", background: "transparent", cursor: "pointer", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 24, letterSpacing: "-0.03em", color: "var(--text-strong)" }}>
+          Relay<span style={{ color: "var(--accent)" }}>.</span>
+        </button>
+        <nav style={{ display: "flex", alignItems: "center", gap: 4 }} className="relay-navlinks">
+          {NAV.map((n) => (
+            <button key={n.id} onClick={() => go(n.id)} style={{
+              border: "none", background: page === n.id ? "var(--surface-sunken)" : "transparent", cursor: "pointer",
+              fontFamily: "var(--font-sans)", fontSize: 15, fontWeight: 600,
+              color: page === n.id ? "var(--text-strong)" : "var(--text-muted)",
+              padding: "9px 16px", borderRadius: "var(--radius-pill)", transition: "all var(--dur-2) var(--ease-out)",
+            }}>{n.label}</button>
+          ))}
+        </nav>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <WBtn variant="primary" size="md" onClick={() => go("book")} leadingIcon={<Wic name="navigation" size={17} />}>Book a ride</WBtn>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Footer({ go }) {
+  const cols = [
+    { h: "Product", links: ["Book a ride", "Services", "Drive with us", "Ownership"] },
+    { h: "Company", links: ["About", "Careers", "The ledger", "Press"] },
+    { h: "Support", links: ["Help center", "Safety", "Contact", "Terms"] },
+  ];
+  return (
+    <footer style={{ background: "var(--bg-inverse)", color: "var(--text-inverse)", marginTop: 0 }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 32px 40px", display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 1fr", gap: 40 }}>
+        <div>
+          <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 26, letterSpacing: "-0.03em" }}>Relay<span style={{ color: "var(--accent)" }}>.</span></div>
+          <p style={{ color: "var(--neutral-400)", fontSize: 14, lineHeight: 1.6, marginTop: 12, maxWidth: 280 }}>The driver-owned ride network. Fair fares, drivers keep up to 90%, every trip verified on the ledger.</p>
+          <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+            {["twitter", "instagram", "linkedin", "github"].map((s) => (
+              <span key={s} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, borderRadius: "50%", background: "color-mix(in srgb, #fff 8%, transparent)", color: "var(--neutral-300)" }}><Wic name={s} size={17} /></span>
+            ))}
+          </div>
+        </div>
+        {cols.map((c) => (
+          <div key={c.h}>
+            <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--neutral-500)", marginBottom: 14 }}>{c.h}</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {c.links.map((l) => <a key={l} href="#" onClick={(e) => { e.preventDefault(); go(l === "Book a ride" ? "book" : l === "About" ? "about" : l === "Services" ? "services" : l === "Contact" ? "contact" : "home"); }} style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--neutral-300)", textDecoration: "none" }}>{l}</a>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ borderTop: "1px solid color-mix(in srgb, #fff 8%, transparent)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 32px", display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--neutral-500)" }}>
+          <span>© 2026 Relay Networks, Inc. · Book_A_Taxi</span>
+          <span>Made for drivers.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+Object.assign(window, { Nav, Footer });

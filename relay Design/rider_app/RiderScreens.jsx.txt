@@ -1,0 +1,172 @@
+/* Relay Rider — screens. Composes bundle components over the MapCanvas. */
+const RD = window.RelayDesignSystem_411177;
+const { Button, IconButton, Input, SegmentedControl, Switch, Card, Badge, Tag, Avatar, StatTile, ListRow } = RD;
+const Ic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+/* ---- Login ---- */
+function LoginScreen({ onNext }) {
+  return (
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", background: "var(--bg-inverse)", color: "var(--text-inverse)", padding: "0 28px" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingBottom: 24 }}>
+        <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 34, letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 3 }}>
+          Relay<span style={{ color: "var(--accent)" }}>.</span>
+        </div>
+        <p style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.02em", margin: "18px 0 0", fontFamily: "var(--font-display)" }}>
+          The driver-owned<br />ride network.
+        </p>
+        <p style={{ color: "var(--neutral-400)", fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>
+          Fair fares. Drivers keep up to 90%. Every trip verified on the ledger.
+        </p>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 40 }}>
+        <Input placeholder="Phone number" leading={<Ic name="phone" size={16} color="var(--text-muted)" />} style={{ marginBottom: 4 }} />
+        <Button variant="primary" size="lg" fullWidth onClick={onNext} trailingIcon={<Ic name="arrow-right" size={18} />}>Continue</Button>
+        <Button variant="ghost" size="md" fullWidth style={{ color: "var(--neutral-400)" }}>I'm a driver →</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Home / Where to ---- */
+function WhereToScreen({ onDestination }) {
+  const saved = [
+    { icon: "house", label: "Home", sub: "1200 Fell St" },
+    { icon: "briefcase", label: "Work", sub: "500 Market St" },
+    { icon: "star", label: "Gym", sub: "Equinox Union St" },
+  ];
+  return (
+    <>
+      <MapCanvas mode="idle" />
+      <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", justifyContent: "space-between" }}>
+        <IconButton label="Menu" variant="soft"><Ic name="menu" size={20} /></IconButton>
+        <IconButton label="Profile" variant="soft"><Ic name="user" size={20} /></IconButton>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <Card elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-strong)" }}>Where to?</h2>
+            <Badge tone="verified" dot>Ledger on</Badge>
+          </div>
+          <Input placeholder="Enter destination" leading={<Ic name="search" size={18} color="var(--text-muted)" />} onChange={() => {}} />
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {saved.map((s, i) => (
+              <ListRow key={s.label} onClick={onDestination} divider={i < saved.length - 1}
+                leading={<span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: "var(--radius-md)", background: "var(--surface-sunken)", color: "var(--text-body)" }}><Ic name={s.icon} size={18} /></span>}
+                title={s.label} subtitle={s.sub}
+                trailing={<Ic name="chevron-right" size={18} color="var(--text-muted)" />} />
+            ))}
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+/* ---- Confirm / choose tier + transparent fare ---- */
+function ConfirmScreen({ onConfirm, onBack }) {
+  const [tier, setTier] = React.useState("relayx");
+  const tiers = {
+    relayx: { name: "Relay X", eta: "3 min", price: "$18.40", seats: 4, icon: "car-front" },
+    comfort: { name: "Comfort", eta: "5 min", price: "$24.10", seats: 4, icon: "car" },
+    green: { name: "Relay Green", eta: "4 min", price: "$19.80", seats: 4, icon: "leaf" },
+  };
+  const t = tiers[tier];
+  return (
+    <>
+      <MapCanvas mode="route" />
+      <div style={{ position: "absolute", top: 16, left: 16 }}>
+        <IconButton label="Back" variant="soft" onClick={onBack}><Ic name="arrow-left" size={20} /></IconButton>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <Card elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", gap: 10 }}>
+            {Object.entries(tiers).map(([k, v]) => (
+              <button key={k} onClick={() => setTier(k)} style={{
+                flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "14px 6px",
+                background: tier === k ? "var(--accent-soft)" : "var(--surface-card)",
+                border: `1.5px solid ${tier === k ? "var(--accent)" : "var(--border-subtle)"}`,
+                borderRadius: "var(--radius-md)", cursor: "pointer", transition: "all var(--dur-2) var(--ease-out)",
+              }}>
+                <Ic name={v.icon} size={26} color={tier === k ? "var(--accent)" : "var(--text-body)"} />
+                <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 600, color: "var(--text-strong)" }}>{v.name}</span>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 15, fontWeight: 700, color: "var(--text-strong)" }}>{v.price}</span>
+              </button>
+            ))}
+          </div>
+          {/* Transparent fare breakdown — the differentiator */}
+          <div style={{ background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 9, fontFamily: "var(--font-sans)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--text-body)" }}><span>Fare</span><span style={{ fontFamily: "var(--font-mono)" }}>{t.price}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--text-body)" }}><span>Relay fee (10%)</span><span style={{ fontFamily: "var(--font-mono)" }}>−$1.84</span></div>
+            <div style={{ height: 1, background: "var(--border-strong)" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600, color: "var(--money)" }}><Ic name="badge-check" size={15} color="var(--verified)" />Driver keeps</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--money)" }}>$16.56</span>
+            </div>
+          </div>
+          <Button variant="primary" size="lg" fullWidth onClick={onConfirm}>Confirm {t.name} · {t.eta} away</Button>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+/* ---- Matching ---- */
+function MatchingScreen() {
+  return (
+    <>
+      <MapCanvas mode="idle" />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <Card elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center", paddingTop: 32, paddingBottom: 40 }}>
+          <div style={{ width: 46, height: 46, borderRadius: "50%", border: "3px solid var(--accent-soft)", borderTopColor: "var(--accent)", animation: "relay-spin 0.8s linear infinite" }} />
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, color: "var(--text-strong)" }}>Finding your driver…</h2>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>Matching with verified drivers nearby</p>
+        </Card>
+      </div>
+      <style>{"@keyframes relay-spin{to{transform:rotate(360deg)}}"}</style>
+    </>
+  );
+}
+
+/* ---- Tracking ---- */
+function TrackingScreen({ progress, onDone, onCancel }) {
+  return (
+    <>
+      <MapCanvas mode="tracking" carProgress={progress} />
+      <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", justifyContent: "center" }}>
+        <div style={{ background: "var(--surface-inverse)", color: "var(--text-inverse)", padding: "10px 18px", borderRadius: "var(--radius-pill)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 600, boxShadow: "var(--shadow-lg)", display: "flex", alignItems: "center", gap: 8 }}>
+          <Ic name="clock" size={15} color="var(--blue-300)" /> Arriving in {Math.max(1, Math.round((1 - progress) * 6))} min
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <Card elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <Avatar name="Marcus Bell" verified size={54} />
+            <div style={{ flex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>Marcus Bell</span>
+                <Badge tone="verified" size="sm" dot>Co-owner</Badge>
+              </div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>Tesla Model 3 · Silver · 7XRL 204</div>
+            </div>
+            <Badge tone="accent">4.97 ★</Badge>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
+            <Ic name="badge-check" size={18} color="var(--verified)" />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-body)", lineHeight: 1.4 }}>
+              Marcus owns <b style={{ color: "var(--text-strong)" }}>1,240 shares</b> of Relay and keeps <b style={{ color: "var(--money)" }}>92%</b> of this fare. Verified on the ledger.
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <Button variant="secondary" fullWidth leadingIcon={<Ic name="phone" size={17} />}>Call</Button>
+            <Button variant="secondary" fullWidth leadingIcon={<Ic name="message-square" size={17} />}>Message</Button>
+            <IconButton label="Share trip" variant="soft" size="lg"><Ic name="share-2" size={19} /></IconButton>
+          </div>
+          <Button variant="primary" fullWidth onClick={onDone}>Driver arrived — start trip</Button>
+          <Button variant="ghost" fullWidth style={{ color: "var(--danger)" }} onClick={onCancel}>Cancel ride</Button>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+Object.assign(window, { LoginScreen, WhereToScreen, ConfirmScreen, MatchingScreen, TrackingScreen });

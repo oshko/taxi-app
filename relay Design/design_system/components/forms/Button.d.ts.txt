@@ -1,0 +1,25 @@
+import React from "react";
+
+export interface ButtonProps {
+  children?: React.ReactNode;
+  /** Visual style. @default "primary" */
+  variant?: "primary" | "secondary" | "ghost" | "inverse" | "danger";
+  /** @default "md" */
+  size?: "sm" | "md" | "lg";
+  fullWidth?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
+  leadingIcon?: React.ReactNode;
+  trailingIcon?: React.ReactNode;
+  type?: "button" | "submit" | "reset";
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  style?: React.CSSProperties;
+}
+
+/**
+ * Primary tappable action. Use `primary` for the single main action on a screen,
+ * `secondary` for supporting actions, `ghost` for low-emphasis, `inverse` on dark
+ * surfaces, `danger` for destructive confirms.
+ * @startingPoint section="Forms" subtitle="Buttons in every variant & size" viewport="700x260"
+ */
+export function Button(props: ButtonProps): JSX.Element;

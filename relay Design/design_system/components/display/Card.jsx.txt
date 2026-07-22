@@ -1,0 +1,33 @@
+import React from "react";
+
+/**
+ * Relay Card — surface container. elevation: flat | raised | overlay.
+ * Overlay = the sheet that floats over the map (top corners rounded, upward shadow).
+ */
+export function Card({ children, elevation = "raised", padding = "lg", onClick, style, ...rest }) {
+  const pads = { none: 0, sm: "var(--space-3)", md: "var(--space-4)", lg: "var(--space-6)" };
+  const elevations = {
+    flat: { background: "var(--surface-card)", border: "1px solid var(--border-subtle)", boxShadow: "none" },
+    raised: { background: "var(--surface-card)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-md)" },
+    overlay: {
+      background: "var(--surface-card)", border: "none",
+      borderRadius: "var(--radius-2xl) var(--radius-2xl) 0 0",
+      boxShadow: "0 -8px 40px rgba(17,17,16,0.14)",
+    },
+  };
+  const e = elevations[elevation] || elevations.raised;
+  return (
+    <div
+      onClick={onClick}
+      style={{
+        borderRadius: "var(--radius-card)",
+        padding: pads[padding] ?? pads.lg,
+        cursor: onClick ? "pointer" : "default",
+        ...e, ...style,
+      }}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}

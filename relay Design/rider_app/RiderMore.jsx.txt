@@ -1,0 +1,179 @@
+/* Relay Rider — top-level sections: Activity, Ownership, Account + bottom TabBar. */
+const RDm = window.RelayDesignSystem_411177;
+const { Card: RCard, Badge: RBadge, Avatar: RAvatar, StatTile: RStat, ListRow: RListRow, Switch: RSwitch } = RDm;
+const Mic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+function Screen({ title, children }) {
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--bg-page)", overflowY: "auto", paddingBottom: 92 }}>
+      <div style={{ padding: "56px 20px 8px" }}>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-strong)" }}>{title}</h1>
+      </div>
+      <div style={{ padding: "8px 20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
+    </div>
+  );
+}
+
+/* ---- Activity: trip history ---- */
+function RiderActivity() {
+  const trips = [
+    { to: "SFO Airport, T2", when: "Today · 8:14 AM", fare: "$24.80", drv: "Marcus B.", own: "Co-owner" },
+    { to: "Ferry Building", when: "Mon · 6:02 PM", fare: "$12.10", drv: "Ava R.", own: "Partner" },
+    { to: "Equinox Union St", when: "Sun · 9:30 AM", fare: "$8.40", drv: "Liam K.", own: "Contributor" },
+    { to: "Home — 1200 Fell St", when: "Sat · 11:48 PM", fare: "$16.75", drv: "Nadia P.", own: "Co-owner" },
+  ];
+  return (
+    <Screen title="Activity">
+      <RStat label="You've kept in drivers' pockets" value="$312" delta="vs. what Big Apps would've taken" deltaTone="neutral" icon={<Mic name="heart-handshake" size={15} />} />
+      {trips.map((t, i) => (
+        <RCard key={i} elevation="flat" padding="md">
+          <RListRow
+            leading={<span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: "var(--radius-md)", background: "var(--surface-sunken)", color: "var(--text-body)" }}><Mic name="map-pin" size={18} /></span>}
+            title={t.to} subtitle={t.when} value={t.fare} divider={false} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, paddingTop: 10, borderTop: "1px solid var(--border-subtle)" }}>
+            <RAvatar name={t.drv} verified size={26} />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>{t.drv}</span>
+            <RBadge tone="verified" size="sm" dot>{t.own}</RBadge>
+          </div>
+        </RCard>
+      ))}
+    </Screen>
+  );
+}
+
+/* ---- Shared: transparent network ownership split ---- */
+function NetworkSplit() {
+  // Placeholder allocation — fully editable. Dividends distribute pro-rata to shares.
+  const parts = [
+    { label: "Drivers", pct: 70, color: "var(--accent)" },
+    { label: "Riders", pct: 15, color: "var(--cyan-500)" },
+    { label: "Team", pct: 10, color: "var(--neutral-500)" },
+    { label: "Community treasury", pct: 5, color: "var(--green-500)" },
+  ];
+  let acc = 0;
+  const stops = parts.map((p) => { const s = `${p.color} ${acc}% ${acc + p.pct}%`; acc += p.pct; return s; }).join(",");
+  return (
+    <RCard elevation="flat" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div>
+        <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 700, color: "var(--text-strong)" }}>How the network is owned</div>
+        <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>Every share is on the public ledger. Anyone can audit it.</div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <div style={{ width: 108, height: 108, borderRadius: "50%", background: `conic-gradient(${stops})`, flexShrink: 0, position: "relative" }}>
+          <div style={{ position: "absolute", inset: 22, borderRadius: "50%", background: "var(--surface-card)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 13, color: "var(--text-strong)", textAlign: "center", lineHeight: 1.1 }}>Owned by<br/>the people</div>
+        </div>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 9 }}>
+          {parts.map((p) => (
+            <div key={p.label} style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "var(--font-sans)", fontSize: 13 }}>
+              <span style={{ width: 11, height: 11, borderRadius: 3, background: p.color }} />
+              <span style={{ flex: 1, color: "var(--text-body)" }}>{p.label}</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, color: "var(--text-strong)" }}>{p.pct}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
+        <Mic name="scale" size={17} color="var(--text-muted)" />
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--text-body)", lineHeight: 1.5 }}>
+          <b style={{ color: "var(--text-strong)" }}>Dividends are split pro-rata to shares held</b>, paid quarterly. The exact ratio is set by transparent, on-chain governance — never behind closed doors. <i>(Allocation shown is a working proposal.)</i>
+        </span>
+      </div>
+    </RCard>
+  );
+}
+
+/* ---- Ownership: riders own a piece too ---- */
+function RiderOwnership() {
+  return (
+    <Screen title="Ownership">
+      <div style={{ background: "var(--surface-inverse)", color: "var(--text-inverse)", borderRadius: "var(--radius-2xl)", padding: 28, position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", width: 300, height: 300, borderRadius: "50%", background: "radial-gradient(circle,color-mix(in srgb,var(--cyan-500) 45%,transparent),transparent 65%)", filter: "blur(20px)", right: -110, top: -120, opacity: 0.55 }} />
+        <div style={{ position: "relative" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, color: "var(--cyan-300)" }}><Mic name="badge-check" size={15} /> You're a part-owner too</div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 12 }}>
+            <span style={{ fontFamily: "var(--font-display)", fontSize: 52, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>84</span>
+            <span style={{ fontSize: 16, color: "var(--neutral-400)", fontWeight: 600 }}>shares</span>
+          </div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--neutral-400)", marginTop: 6 }}>+6 this month · earned by riding</div>
+        </div>
+      </div>
+      <RCard elevation="flat" padding="md">
+        <RListRow leading={<IconChip2 name="car-front" />} title="Ride to earn" subtitle="Every trip mints rider shares" value="+2" valueSub="per ride" />
+        <RListRow leading={<IconChip2 name="user-plus" />} title="Refer a friend" subtitle="You both earn shares" value="+20" valueSub="per referral" divider={false} />
+      </RCard>
+      <NetworkSplit />
+      <RCard elevation="flat" padding="lg" style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 46, height: 46, borderRadius: "var(--radius-md)", background: "var(--money-bg)", color: "var(--money)" }}><Mic name="hand-coins" size={22} /></span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: "var(--text-strong)" }}>Your next dividend</div>
+          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Pro-rata to your 84 shares · paid Q3</div>
+        </div>
+        <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--money)" }}>~$9</div>
+      </RCard>
+    </Screen>
+  );
+}
+function IconChip2({ name }) {
+  return <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: "var(--radius-md)", background: "var(--accent-soft)", color: "var(--accent)" }}><Mic name={name} size={18} /></span>;
+}
+
+/* ---- Account ---- */
+function RiderAccount() {
+  const rows = [
+    { icon: "credit-card", label: "Payment", sub: "•••• 4821 · Apple Pay" },
+    { icon: "map-pin", label: "Saved places", sub: "Home, Work, Gym" },
+    { icon: "shield-check", label: "Privacy & ledger", sub: "Your data, your keys" },
+    { icon: "circle-help", label: "Help", sub: "24/7 support" },
+  ];
+  return (
+    <Screen title="Account">
+      <RCard elevation="flat" padding="lg" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <RAvatar name="Sam Ito" verified size={62} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, color: "var(--text-strong)" }}>Sam Ito</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+            <RBadge tone="accent">4.9 ★</RBadge>
+            <RBadge tone="verified" size="sm" dot>Verified</RBadge>
+          </div>
+        </div>
+      </RCard>
+      <RCard elevation="flat" padding="md">
+        {rows.map((r, i) => (
+          <RListRow key={r.label} divider={i < rows.length - 1}
+            leading={<span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: "var(--radius-md)", background: "var(--surface-sunken)", color: "var(--text-body)" }}><Mic name={r.icon} size={18} /></span>}
+            title={r.label} subtitle={r.sub}
+            trailing={<Mic name="chevron-right" size={18} color="var(--text-muted)" />} />
+        ))}
+      </RCard>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 4px" }}>
+        <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 600, color: "var(--text-body)" }}>Show my ledger receipts</span>
+        <RSwitch checked={true} onChange={() => {}} />
+      </div>
+    </Screen>
+  );
+}
+
+/* ---- Bottom tab bar ---- */
+function TabBar({ tab, setTab }) {
+  const tabs = [
+    { id: "home", icon: "map", label: "Ride" },
+    { id: "activity", icon: "clock", label: "Activity" },
+    { id: "ownership", icon: "pie-chart", label: "Ownership" },
+    { id: "account", icon: "user", label: "Account" },
+  ];
+  return (
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 84, background: "var(--surface-card)", borderTop: "1px solid var(--border-subtle)", display: "flex", paddingBottom: 18, zIndex: 80 }}>
+      {tabs.map((t) => {
+        const on = tab === t.id;
+        return (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, border: "none", background: "transparent", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, paddingTop: 12, color: on ? "var(--accent)" : "var(--text-muted)" }}>
+            <Mic name={t.icon} size={22} strokeWidth={on ? 2.4 : 2} />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 11, fontWeight: 600 }}>{t.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+Object.assign(window, { RiderActivity, RiderOwnership, RiderAccount, TabBar, NetworkSplit });

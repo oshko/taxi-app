@@ -1,0 +1,15 @@
+import React from "react";
+
+export interface AvatarProps {
+  /** Image URL; falls back to initials from `name`. */
+  src?: string;
+  name?: string;
+  /** Pixel diameter. @default 44 */
+  size?: number;
+  /** Cyan ring + check — on-chain verified identity. */
+  verified?: boolean;
+  style?: React.CSSProperties;
+}
+
+/** Circular user/driver avatar. `verified` adds the cyan ring + check (ledger-verified identity). */
+export function Avatar(props: AvatarProps): JSX.Element;

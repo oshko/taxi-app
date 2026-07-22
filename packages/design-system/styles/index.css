@@ -1,0 +1,162 @@
+/* Relay Design System — global entry point.
+   Import once, at the root of an app:  import '@relay/design-system/styles.css' */
+@import './tokens/fonts.css';
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-body);
+  font-family: var(--body-font);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Keyboard users get the focus ring; mouse users don't. The prototypes had no
+   focus-visible handling because nothing in them was ever tabbed through. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+button {
+  font: inherit;
+}
+
+/* The Button component's loading spinner. */
+@keyframes relay-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The driver app's "looking for riders" pulse. */
+@keyframes relay-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Layout helpers used across all three surfaces ────────────────────────── */
+
+.relay-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-7);
+}
+
+/* Below 900px the marketing site's two-column grids stack. The prototypes were
+   desktop-only at 1200px; real visitors are not. */
+@media (max-width: 900px) {
+  .relay-split {
+    grid-template-columns: 1fr !important;
+    gap: var(--space-7) !important;
+  }
+  .relay-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .relay-grid-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .relay-sticky {
+    position: static !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .relay-shell {
+    padding: 0 var(--space-5);
+  }
+  .relay-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+  .relay-grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ── Small screens ────────────────────────────────────────────────────────
+   The handoff specifies desktop at 1200px only, so everything below is our
+   own responsive behaviour rather than a recreation of a given comp. The rule
+   is: never let the page scroll sideways, and never hide a nav destination. */
+
+/* Horizontal padding is inline-styled at 32px, so it needs !important here. */
+@media (max-width: 720px) {
+  .relay-section,
+  .relay-pad {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Nav becomes two rows: brand + CTA, then the links beneath. */
+  .relay-navbar {
+    height: auto !important;
+    flex-wrap: wrap;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    row-gap: 10px;
+  }
+  .relay-navlinks {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .relay-navlinks::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .relay-navlinks a {
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+  }
+}

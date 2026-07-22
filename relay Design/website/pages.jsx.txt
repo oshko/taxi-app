@@ -1,0 +1,255 @@
+/* Relay / Book_A_Taxi — marketing pages: Home, Services, About, Contact. */
+const RDp = window.RelayDesignSystem_411177;
+const { Button: PBtn, Card: PCard, Badge: PBadge, StatTile: PStat, Avatar: PAvatar, Input: PInput } = RDp;
+const Pic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+const Section = ({ children, style, dark }) => (
+  <section style={{ background: dark ? "var(--bg-inverse)" : "transparent", color: dark ? "var(--text-inverse)" : "inherit" }}>
+    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "88px 32px", ...style }}>{children}</div>
+  </section>
+);
+const Eyebrow = ({ children, on }) => <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: on ? "var(--accent)" : "var(--text-muted)" }}>{children}</div>;
+const H2 = ({ children, style }) => <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 44, lineHeight: 1.05, letterSpacing: "-0.02em", margin: "14px 0 0", ...style }}>{children}</h2>;
+
+/* ---------- HOME ---------- */
+function HomePage({ go }) {
+  return (
+    <>
+      {/* Hero */}
+      <div style={{ background: "var(--bg-inverse)", color: "var(--text-inverse)", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", width: 720, height: 720, borderRadius: "50%", background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), transparent 65%)", filter: "blur(40px)", right: -180, top: -220, opacity: 0.55 }} />
+        <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(color-mix(in srgb,#fff 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,#fff 4%,transparent) 1px,transparent 1px)", backgroundSize: "64px 64px", maskImage: "radial-gradient(circle at 75% 15%, #000, transparent 70%)" }} />
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "96px 32px 104px", display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 56, alignItems: "center", position: "relative" }}>
+          <div>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "color-mix(in srgb, var(--cyan-500) 16%, transparent)", color: "var(--cyan-300)", padding: "8px 14px", borderRadius: "var(--radius-pill)", fontSize: 14, fontWeight: 600 }}><Pic name="badge-check" size={16} /> Ledger-verified rides</span>
+            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 66, lineHeight: 0.98, letterSpacing: "-0.03em", margin: "22px 0 0" }}>Fair rides.<br />Drivers keep more.</h1>
+            <p style={{ fontSize: 19, lineHeight: 1.55, color: "var(--neutral-400)", marginTop: 20, maxWidth: 460 }}>Relay is the driver-owned ride network. Our fee is capped at 10% — so drivers keep up to 90% of every fare, paid instantly and verified on a public ledger.</p>
+            <div style={{ display: "flex", gap: 14, marginTop: 32 }}>
+              <PBtn variant="primary" size="lg" onClick={() => go("book")} trailingIcon={<Pic name="arrow-right" size={18} />}>Book a ride</PBtn>
+              <PBtn variant="inverse" size="lg" onClick={() => go("services")}>Explore services</PBtn>
+            </div>
+          </div>
+          {/* Hero booking teaser card */}
+          <PCard elevation="raised" padding="lg" style={{ background: "var(--surface-card)", color: "var(--text-strong)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700 }}>Where to?</span>
+              <PBadge tone="verified" dot>10% fee, capped</PBadge>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <FakeField icon="circle-dot" text="Pickup — current location" />
+              <FakeField icon="map-pin" text="Destination" muted />
+            </div>
+            <div style={{ background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "14px 16px", margin: "16px 0", display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--font-mono)", fontSize: 13 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-body)" }}><span>Est. fare</span><span>$18.40</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)" }}><span>Relay fee (10%)</span><span>−$1.84</span></div>
+              <div style={{ height: 1, background: "var(--border-strong)" }} />
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: "var(--money)" }}><span>Driver keeps</span><span>$16.56</span></div>
+            </div>
+            <PBtn variant="primary" size="lg" fullWidth onClick={() => go("book")}>Continue to booking</PBtn>
+          </PCard>
+        </div>
+      </div>
+
+      {/* Trust band */}
+      <div style={{ background: "var(--surface-card)", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 32px", display: "grid", gridTemplateColumns: "repeat(4,1fr)" }}>
+          {[["90%", "Driver take-home"], ["10%", "Our fee, capped"], ["4.9★", "Avg. driver rating"], ["100%", "Fares on the ledger"]].map(([n, l], i) => (
+            <div key={i} style={{ padding: "36px 24px", borderRight: i < 3 ? "1px solid var(--border-subtle)" : "none", textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 40, letterSpacing: "-0.02em", color: i === 0 ? "var(--money)" : "var(--text-strong)" }}>{n}</div>
+              <div style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 4 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* How it works */}
+      <Section>
+        <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
+          <Eyebrow on>How it works</Eyebrow>
+          <H2>Three taps to a fair ride.</H2>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, marginTop: 56 }}>
+          {[
+            { i: "map-pin", t: "Set your destination", d: "Enter where you're going and see the fare — and the driver's cut — up front." },
+            { i: "car-front", t: "Match instantly", d: "We pair you with a nearby verified driver. Track them live on the map." },
+            { i: "badge-check", t: "Ride & verify", d: "Pay in-app. Every split is written to the ledger, so nothing's hidden." },
+          ].map((s, n) => (
+            <PCard key={n} elevation="raised" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 52, height: 52, borderRadius: "var(--radius-md)", background: "var(--accent-soft)", color: "var(--accent)" }}><Pic name={s.i} size={26} /></span>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 40, fontWeight: 700, color: "var(--neutral-200)" }}>{n + 1}</span>
+              </div>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, margin: 0, color: "var(--text-strong)" }}>{s.t}</h3>
+              <p style={{ fontSize: 15, lineHeight: 1.55, color: "var(--text-muted)", margin: 0 }}>{s.d}</p>
+            </PCard>
+          ))}
+        </div>
+      </Section>
+
+      {/* Ownership highlight */}
+      <Section dark style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
+        <div>
+          <Eyebrow>Driver-owned</Eyebrow>
+          <H2 style={{ color: "var(--text-inverse)" }}>Every trip earns you a piece of the network.</H2>
+          <p style={{ fontSize: 17, lineHeight: 1.6, color: "var(--neutral-400)", marginTop: 18, maxWidth: 440 }}>Drivers and riders earn shares by contributing. More shares means a lower fee and a real cut of Relay's profit — recorded transparently, governed by the community.</p>
+          <PBtn variant="primary" size="lg" style={{ marginTop: 28 }} onClick={() => go("about")} trailingIcon={<Pic name="arrow-right" size={18} />}>How ownership works</PBtn>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+          <PStat emphasis label="You keep" value="90%" delta="of every fare" deltaTone="neutral" icon={<Pic name="wallet" size={15} />} />
+          <PStat emphasis label="Payout" value="Instant" delta="no weekly holds" deltaTone="neutral" icon={<Pic name="zap" size={15} />} />
+          <PStat emphasis label="Your shares" value="1,240" delta="+325 this week" icon={<Pic name="pie-chart" size={15} />} />
+          <PStat emphasis label="Dividend" value="$142" delta="paid quarterly" icon={<Pic name="hand-coins" size={15} />} />
+        </div>
+      </Section>
+
+      {/* Final CTA */}
+      <Section style={{ textAlign: "center" }}>
+        <H2 style={{ fontSize: 52 }}>Ready when you are.</H2>
+        <p style={{ fontSize: 18, color: "var(--text-muted)", marginTop: 14 }}>Book your first fair ride in under a minute.</p>
+        <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 30 }}>
+          <PBtn variant="primary" size="lg" onClick={() => go("book")}>Book a ride</PBtn>
+          <PBtn variant="secondary" size="lg" onClick={() => go("contact")}>Talk to us</PBtn>
+        </div>
+      </Section>
+    </>
+  );
+}
+function FakeField({ icon, text, muted }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, height: 52, padding: "0 16px", border: "1.5px solid var(--border-strong)", borderRadius: "var(--radius-md)", color: muted ? "var(--text-muted)" : "var(--text-strong)" }}>
+      <Pic name={icon} size={18} color={icon === "map-pin" ? "var(--accent)" : "var(--text-body)"} />
+      <span style={{ fontFamily: "var(--font-sans)", fontSize: 15, fontWeight: 500 }}>{text}</span>
+    </div>
+  );
+}
+
+/* ---------- SERVICES ---------- */
+function ServicesPage({ go }) {
+  const services = [
+    { i: "car-front", n: "Relay X", d: "Everyday rides at a fair price. The default for getting around town.", p: "from $8", t: "accent" },
+    { i: "car", n: "Comfort", d: "Newer cars, top-rated drivers, extra legroom for the longer trips.", p: "from $14", t: "accent" },
+    { i: "leaf", n: "Relay Green", d: "Electric and hybrid vehicles only. Same fair split, lower emissions.", p: "from $10", t: "success" },
+    { i: "users", n: "Relay XL", d: "Six seats for groups, luggage, or a night out with friends.", p: "from $18", t: "accent" },
+    { i: "plane", n: "Airport", d: "Flat, upfront airport fares with flight tracking and meet-at-curb.", p: "from $32", t: "accent" },
+    { i: "package", n: "Relay Send", d: "Same-network couriers for packages and documents across the city.", p: "from $6", t: "accent" },
+  ];
+  return (
+    <>
+      <PageHead eyebrow="Services" title="A ride for every trip." sub="Same fair 10% fee across every service. Pick what fits — the driver always keeps the majority." />
+      <Section style={{ paddingTop: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
+          {services.map((s) => (
+            <PCard key={s.n} elevation="raised" padding="lg" onClick={() => go("book")} style={{ display: "flex", flexDirection: "column", gap: 14, cursor: "pointer" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: "var(--radius-md)", background: s.t === "success" ? "var(--green-50)" : "var(--accent-soft)", color: s.t === "success" ? "var(--money)" : "var(--accent)" }}><Pic name={s.i} size={28} /></span>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 700, margin: 0, color: "var(--text-strong)" }}>{s.n}</h3>
+                <PBadge tone="neutral">{s.p}</PBadge>
+              </div>
+              <p style={{ fontSize: 15, lineHeight: 1.55, color: "var(--text-muted)", margin: 0 }}>{s.d}</p>
+              <span style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 600, color: "var(--accent)", marginTop: 4 }}>Book {s.n} <Pic name="arrow-right" size={15} /></span>
+            </PCard>
+          ))}
+        </div>
+      </Section>
+    </>
+  );
+}
+
+/* ---------- ABOUT ---------- */
+function AboutPage({ go }) {
+  return (
+    <>
+      <PageHead eyebrow="About" title="We're building the ride network drivers own." sub="Big platforms take up to half of every fare. Relay caps its cut at 10%, pays drivers instantly, and proves every split on a public ledger." />
+      <Section style={{ paddingTop: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
+        <div>
+          <Eyebrow on>Our mission</Eyebrow>
+          <H2 style={{ fontSize: 36 }}>Fair, transparent, and owned by the people who drive it.</H2>
+          <p style={{ fontSize: 16, lineHeight: 1.65, color: "var(--text-body)", marginTop: 16 }}>Relay started with a simple observation: the people doing the work were keeping less and less of it. So we designed a network where contribution builds ownership. Every trip mints shares. More shares means a lower fee and a share of the profits — governed openly, never behind closed doors.</p>
+          <p style={{ fontSize: 16, lineHeight: 1.65, color: "var(--text-body)", marginTop: 14 }}>You hold your own keys and your own records. Community-run validators confirm the ledger, so no single company controls the truth of a fare.</p>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {[["heart-handshake", "Driver-first", "The largest number on every screen is what the driver keeps."], ["scale", "Radically transparent", "Fees, splits, payouts, and ownership are all auditable on-chain."], ["shield-check", "Safe by design", "Verified identities, encrypted trips, 24/7 support."]].map(([i, t, d]) => (
+            <PCard key={t} elevation="flat" padding="lg" style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, borderRadius: "var(--radius-md)", background: "var(--accent-soft)", color: "var(--accent)", flexShrink: 0 }}><Pic name={i} size={22} /></span>
+              <div><h3 style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700, margin: 0, color: "var(--text-strong)" }}>{t}</h3><p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--text-muted)", margin: "4px 0 0" }}>{d}</p></div>
+            </PCard>
+          ))}
+        </div>
+      </Section>
+      <Section dark style={{ textAlign: "center", paddingTop: 64, paddingBottom: 64 }}>
+        <H2 style={{ color: "var(--text-inverse)", fontSize: 40 }}>Join the network.</H2>
+        <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 26 }}>
+          <PBtn variant="primary" size="lg" onClick={() => go("book")}>Book a ride</PBtn>
+          <PBtn variant="inverse" size="lg" onClick={() => go("contact")}>Drive with us</PBtn>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+/* ---------- CONTACT ---------- */
+function ContactPage() {
+  const [sent, setSent] = React.useState(false);
+  const [form, setForm] = React.useState({ name: "", email: "", message: "" });
+  const [err, setErr] = React.useState({});
+  const submit = (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!form.name.trim()) errs.name = "Please enter your name.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) errs.email = "Enter a valid email address.";
+    if (form.message.trim().length < 10) errs.message = "Tell us a little more (10+ characters).";
+    setErr(errs);
+    if (Object.keys(errs).length === 0) setSent(true);
+  };
+  return (
+    <>
+      <PageHead eyebrow="Contact" title="Talk to us." sub="Questions about a ride, driving, or ownership? We reply within a day." />
+      <Section style={{ paddingTop: 24, display: "grid", gridTemplateColumns: "0.8fr 1.2fr", gap: 56, alignItems: "start" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {[["mail", "Email", "hello@relay.xyz"], ["phone", "Phone", "+1 (555) 012-3456"], ["map-pin", "Office", "500 Market St, San Francisco"], ["clock", "Support", "24/7 for active trips"]].map(([i, t, d]) => (
+            <div key={t} style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 46, height: 46, borderRadius: "var(--radius-md)", background: "var(--surface-sunken)", color: "var(--accent)" }}><Pic name={i} size={20} /></span>
+              <div><div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t}</div><div style={{ fontFamily: "var(--font-sans)", fontSize: 16, fontWeight: 600, color: "var(--text-strong)" }}>{d}</div></div>
+            </div>
+          ))}
+        </div>
+        <PCard elevation="raised" padding="lg">
+          {sent ? (
+            <div style={{ textAlign: "center", padding: "40px 20px" }}>
+              <div style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--money-bg)", color: "var(--money)", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}><Pic name="check" size={30} strokeWidth={2.6} /></div>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 700, margin: 0, color: "var(--text-strong)" }}>Message sent</h3>
+              <p style={{ fontSize: 15, color: "var(--text-muted)", marginTop: 8 }}>Thanks, {form.name.split(" ")[0]}. We'll be in touch shortly.</p>
+              <PBtn variant="secondary" size="md" style={{ marginTop: 20 }} onClick={() => { setSent(false); setForm({ name: "", email: "", message: "" }); }}>Send another</PBtn>
+            </div>
+          ) : (
+            <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }} noValidate>
+              <PInput label="Your name" placeholder="Jordan Lee" value={form.name} error={err.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <PInput label="Email" type="email" placeholder="you@email.com" value={form.email} error={err.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-body)" }}>Message</span>
+                <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="How can we help?" rows={4} style={{ fontFamily: "var(--font-sans)", fontSize: 15, padding: "12px 16px", border: `1.5px solid ${err.message ? "var(--danger)" : "var(--border-strong)"}`, borderRadius: "var(--radius-md)", resize: "vertical", color: "var(--text-strong)", outline: "none" }} />
+                {err.message && <span style={{ fontSize: 12, color: "var(--danger)" }}>{err.message}</span>}
+              </label>
+              <PBtn variant="primary" size="lg" type="submit" fullWidth>Send message</PBtn>
+            </form>
+          )}
+        </PCard>
+      </Section>
+    </>
+  );
+}
+
+function PageHead({ eyebrow, title, sub }) {
+  return (
+    <div style={{ background: "var(--bg-inverse)", color: "var(--text-inverse)", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", width: 560, height: 560, borderRadius: "50%", background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 40%, transparent), transparent 65%)", filter: "blur(40px)", right: -140, top: -200, opacity: 0.5 }} />
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "72px 32px 76px", position: "relative" }}>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 52, lineHeight: 1.02, letterSpacing: "-0.03em", margin: "14px 0 0", maxWidth: 720 }}>{title}</h1>
+        <p style={{ fontSize: 18, lineHeight: 1.55, color: "var(--neutral-400)", marginTop: 18, maxWidth: 560 }}>{sub}</p>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { HomePage, ServicesPage, AboutPage, ContactPage, PageHead });

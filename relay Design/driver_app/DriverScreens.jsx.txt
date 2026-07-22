@@ -1,0 +1,259 @@
+/* Relay Driver — screens. */
+const RDd = window.RelayDesignSystem_411177;
+const { Button: DButton, IconButton: DIconButton, SegmentedControl: DSeg, Switch: DSwitch, Card: DCard, Badge: DBadge, Avatar: DAvatar, StatTile: DStat, ListRow: DListRow } = RDd;
+const Dic = ({ name, size = 20, color, strokeWidth = 2 }) => <i data-lucide={name} style={{ width: size, height: size, color, strokeWidth }}></i>;
+
+/* ---- Home: online/offline + snapshot ---- */
+function DriverHome({ online, setOnline, onSimulate }) {
+  return (
+    <>
+      <MapCanvas mode={online ? "idle" : "route"} />
+      <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", justifyContent: "flex-start", alignItems: "center" }}>
+        <div style={{ background: "var(--surface-card)", boxShadow: "var(--shadow-md)", borderRadius: "var(--radius-pill)", padding: "8px 8px 8px 16px", display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: online ? "var(--money)" : "var(--text-muted)" }}>{online ? "Online" : "Offline"}</span>
+          <DSwitch checked={online} onChange={setOnline} />
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <DCard elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {online ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ position: "relative", width: 40, height: 40 }}>
+                <div style={{ position: "absolute", inset: 8, borderRadius: "50%", background: "var(--money)" }} />
+                <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "2px solid var(--money)", opacity: 0.4, animation: "relay-ping 1.8s var(--ease-out) infinite" }} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 700, color: "var(--text-strong)" }}>Looking for riders…</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)" }}>You're online in Mission District</div>
+              </div>
+              <DButton variant="secondary" size="sm" onClick={onSimulate}>Simulate</DButton>
+            </div>
+          ) : (
+            <div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700, color: "var(--text-strong)" }}>You're offline</div>
+              <div style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 2 }}>Go online to start earning</div>
+            </div>
+          )}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+            <MiniStat label="Today" value="$184" />
+            <MiniStat label="Trips" value="14" />
+            <MiniStat label="Online" value="6.2h" />
+          </div>
+          <DButton variant={online ? "danger" : "primary"} size="lg" fullWidth onClick={() => setOnline(!online)}>
+            {online ? "Go offline" : "Go online"}
+          </DButton>
+        </DCard>
+      </div>
+      <style>{"@keyframes relay-ping{0%{transform:scale(.6);opacity:.5}100%{transform:scale(2.2);opacity:0}}"}</style>
+    </>
+  );
+}
+function MiniStat({ label, value }) {
+  return (
+    <div style={{ background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px", fontFamily: "var(--font-sans)" }}>
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)" }}>{label}</div>
+      <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--text-strong)", marginTop: 3, fontVariantNumeric: "tabular-nums" }}>{value}</div>
+    </div>
+  );
+}
+
+/* ---- Incoming request ---- */
+function RideRequest({ onAccept, onDecline }) {
+  const [left, setLeft] = React.useState(12);
+  React.useEffect(() => {
+    if (left <= 0) { onDecline(); return; }
+    const t = setTimeout(() => setLeft((l) => l - 1), 1000);
+    return () => clearTimeout(t);
+  }, [left]);
+  return (
+    <>
+      <MapCanvas mode="route" />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <DCard elevation="overlay" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <DBadge tone="accent">Relay X</DBadge>
+              <DBadge tone="verified" dot size="sm">Rider verified</DBadge>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 600, color: "var(--text-muted)" }}>
+              <Dic name="timer" size={15} />{left}s
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)" }}>You keep</div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 40, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--money)", lineHeight: 1 }}>$16.56</div>
+            </div>
+            <div style={{ textAlign: "right", fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-muted)" }}>
+              <div>Fare $18.40</div>
+              <div>Relay fee −$1.84 (10%)</div>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+            <TripLeg icon="circle-dot" color="var(--text-strong)" title="4 min · 0.8 mi away" sub="Pickup — 24th & Mission" />
+            <div style={{ height: 16, borderLeft: "2px dotted var(--border-strong)", marginLeft: 11 }} />
+            <TripLeg icon="map-pin" color="var(--accent)" title="18 min · 6.2 mi trip" sub="Dropoff — SFO Airport, T2" />
+          </div>
+          <div style={{ display: "flex", gap: 12 }}>
+            <DButton variant="secondary" fullWidth onClick={onDecline}>Decline</DButton>
+            <DButton variant="primary" fullWidth onClick={onAccept}>Accept</DButton>
+          </div>
+        </DCard>
+      </div>
+    </>
+  );
+}
+function TripLeg({ icon, color, title, sub }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+      <Dic name={icon} size={22} color={color} />
+      <div style={{ fontFamily: "var(--font-sans)" }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-strong)" }}>{title}</div>
+        <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{sub}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Earnings dashboard ---- */
+function DriverEarnings({ onBack }) {
+  const [range, setRange] = React.useState("Week");
+  const bars = [42, 68, 51, 88, 120, 96, 184];
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const max = Math.max(...bars);
+  const ledger = [
+    { t: "Downtown → SFO Airport", s: "Today, 8:14 AM · instant", v: "+$22.30", tone: "money" },
+    { t: "Mission → Home", s: "Today, 7:02 AM · instant", v: "+$10.25", tone: "money" },
+    { t: "Weekly cash-out", s: "Yesterday · to •••• 4821", v: "−$420.00", tone: "neutral" },
+    { t: "Marina → Ferry Building", s: "Yesterday · instant", v: "+$8.90", tone: "money" },
+  ];
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--bg-page)", overflowY: "auto", paddingBottom: 92 }}>
+      <div style={{ padding: "56px 20px 8px" }}>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-strong)" }}>Earnings</h1>
+      </div>
+      <div style={{ padding: "8px 20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
+        <DStat emphasis label="This week" value="$649.00" delta="+18% vs last week · $584 kept" icon={<Dic name="wallet" size={15} />} />
+        <DSeg options={["Day", "Week", "Month"]} value={range} onChange={setRange} />
+        <DCard elevation="flat" padding="lg">
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: 130, gap: 8 }}>
+            {bars.map((b, i) => (
+              <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                <div style={{ width: "100%", height: `${(b / max) * 100}%`, background: i === bars.length - 1 ? "var(--accent)" : "var(--blue-100)", borderRadius: "var(--radius-sm)", minHeight: 6, transition: "height var(--dur-3) var(--ease-out)" }} />
+                <span style={{ fontFamily: "var(--font-sans)", fontSize: 12, fontWeight: 600, color: "var(--text-muted)" }}>{days[i]}</span>
+              </div>
+            ))}
+          </div>
+        </DCard>
+        <DButton variant="primary" size="lg" fullWidth leadingIcon={<Dic name="zap" size={18} />}>Cash out $584.00 instantly</DButton>
+        <div>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text-muted)", margin: "6px 0 4px" }}>Ledger</div>
+          {ledger.map((l, i) => (
+            <DListRow key={i} divider={i < ledger.length - 1}
+              leading={<span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: "var(--radius-md)", background: l.tone === "money" ? "var(--money-bg)" : "var(--surface-sunken)", color: l.tone === "money" ? "var(--money)" : "var(--text-body)" }}><Dic name={l.tone === "money" ? "arrow-down-left" : "building-2"} size={18} /></span>}
+              title={l.t} subtitle={l.s}
+              value={l.v} valueSub={l.tone === "money" ? "verified" : ""} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Ownership: "contribute more, own more" ---- */
+function OwnershipScreen({ onBack }) {
+  const tierPct = 62; // progress toward next tier
+  const earn = [
+    { icon: "route", label: "14 trips this week", val: "+140" },
+    { icon: "star", label: "4.9★ rating bonus", val: "+35" },
+    { icon: "calendar-check", label: "18-month tenure", val: "+60" },
+    { icon: "user-plus", label: "2 drivers referred", val: "+90" },
+  ];
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--bg-page)", overflowY: "auto", paddingBottom: 92 }}>
+      <div style={{ padding: "56px 20px 8px" }}>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-strong)" }}>Ownership</h1>
+      </div>
+      <div style={{ padding: "8px 20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
+        {/* Hero — the stake */}
+        <div style={{ background: "var(--surface-inverse)", color: "var(--text-inverse)", borderRadius: "var(--radius-2xl)", padding: 28, position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "absolute", width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent),transparent 65%)", filter: "blur(20px)", right: -120, top: -120, opacity: 0.6 }} />
+          <div style={{ position: "relative" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, color: "var(--cyan-300)" }}>
+              <Dic name="badge-check" size={15} /> You own a piece of Relay
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 12 }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: 52, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>1,240</span>
+              <span style={{ fontSize: 16, color: "var(--neutral-400)", fontWeight: 600 }}>shares</span>
+            </div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--neutral-400)", marginTop: 6 }}>≈ 0.008% of the network · +325 this week</div>
+          </div>
+        </div>
+        {/* Tier progress — contribute more, own more */}
+        <DCard elevation="flat" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <div style={{ fontFamily: "var(--font-sans)", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-muted)" }}>Current tier</div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--text-strong)", marginTop: 2 }}>Partner</div>
+            </div>
+            <DBadge tone="money">8% fee</DBadge>
+          </div>
+          <div>
+            <div style={{ height: 10, borderRadius: "var(--radius-pill)", background: "var(--surface-sunken)", overflow: "hidden" }}>
+              <div style={{ width: `${tierPct}%`, height: "100%", borderRadius: "var(--radius-pill)", background: "linear-gradient(90deg,var(--accent),var(--cyan-500))" }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontFamily: "var(--font-sans)", fontSize: 12, color: "var(--text-muted)" }}>
+              <span><b style={{ color: "var(--text-strong)" }}>Partner</b> · 8% fee</span>
+              <span>760 shares to <b style={{ color: "var(--text-strong)" }}>Co-owner</b> · 6% fee</span>
+            </div>
+          </div>
+        </DCard>
+        {/* How you earn ownership */}
+        <div>
+          <div style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text-muted)", margin: "6px 0 4px" }}>How you earned it</div>
+          {earn.map((e, i) => (
+            <DListRow key={i} divider={i < earn.length - 1}
+              leading={<span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: "var(--radius-md)", background: "var(--accent-soft)", color: "var(--accent)" }}><Dic name={e.icon} size={18} /></span>}
+              title={e.label} value={e.val} valueSub="shares" />
+          ))}
+        </div>
+        {/* Transparent network split */}
+        <DCard elevation="flat" padding="lg" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 700, color: "var(--text-strong)" }}>How the network is owned</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>Public ledger. Anyone can audit it.</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <div style={{ width: 96, height: 96, borderRadius: "50%", background: "conic-gradient(var(--accent) 0% 70%, var(--cyan-500) 70% 85%, var(--neutral-500) 85% 95%, var(--green-500) 95% 100%)", flexShrink: 0, position: "relative" }}>
+              <div style={{ position: "absolute", inset: 20, borderRadius: "50%", background: "var(--surface-card)" }} />
+            </div>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
+              {[["Drivers", 70, "var(--accent)"], ["Riders", 15, "var(--cyan-500)"], ["Team", 10, "var(--neutral-500)"], ["Community treasury", 5, "var(--green-500)"]].map(([l, p, c]) => (
+                <div key={l} style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "var(--font-sans)", fontSize: 13 }}>
+                  <span style={{ width: 11, height: 11, borderRadius: 3, background: c }} />
+                  <span style={{ flex: 1, color: "var(--text-body)" }}>{l}</span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, color: "var(--text-strong)" }}>{p}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, background: "var(--surface-sunken)", borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
+            <Dic name="scale" size={17} color="var(--text-muted)" />
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: 12.5, color: "var(--text-body)", lineHeight: 1.5 }}><b style={{ color: "var(--text-strong)" }}>Dividends split pro-rata to shares</b>, quarterly, set by transparent on-chain governance. <i>(Allocation is a working proposal.)</i></span>
+          </div>
+        </DCard>
+        {/* Dividend */}
+        <DCard elevation="flat" padding="lg" style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 46, height: 46, borderRadius: "var(--radius-md)", background: "var(--money-bg)", color: "var(--money)" }}><Dic name="hand-coins" size={22} /></span>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: 700, color: "var(--text-strong)" }}>Network dividend</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Your share of Relay's profit, paid quarterly</div>
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--money)" }}>+$142</div>
+        </DCard>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { DriverHome, RideRequest, DriverEarnings, OwnershipScreen });
